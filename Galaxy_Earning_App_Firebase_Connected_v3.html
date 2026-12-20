@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galaxy Earning App — All-in-One Demo</title>
+<style>
+:root{--bg:#0d132b;--panel:#182347;--panel2:#202e5d;--line:#35477e;--text:#f5f7ff;--muted:#b9c5e8;--gold:#ffe28a;--blue:#9eaeff;--green:#91e4bd}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101a3b,#0b1024);color:var(--text);font-family:Arial,sans-serif;padding:14px}
+.wrap{max-width:850px;margin:auto}.hero,.card,.game,.nav{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px}
+h1{font-size:24px;margin:0 0 5px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+p{line-height:1.45}.muted{color:var(--muted);font-size:13px;line-height:1.45}.balance{font-size:29px;color:var(--gold);font-weight:bold;margin:9px 0}
+.nav{display:flex;gap:7px;overflow:auto;padding:9px;position:sticky;top:5px;z-index:3}
+button,select,input{font:inherit}button{border:0;border-radius:10px;padding:10px 12px;background:#9eaeff;color:#101735;font-weight:bold;cursor:pointer;margin:3px}
+button.secondary{background:#d6defd}button.green{background:#9be5bf}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{width:100%;padding:11px;border-radius:9px;border:1px solid #8a9bd5;background:#f8f9ff;color:#172044;margin:5px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game{margin:0;background:var(--panel2);padding:12px}.game p{font-size:13px;min-height:35px;color:var(--muted)}
+.section{display:none}.section.active{display:block}.pill{display:inline-block;background:#293967;color:#dce4ff;border-radius:20px;padding:5px 9px;font-size:12px;margin:3px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.history{border-bottom:1px solid #34436e;padding:8px 0;font-size:13px}
+.panel{display:none;background:#f8f9ff;color:#182347;border-radius:15px;padding:14px;margin:12px 0}.panel h2{color:#182347}.panel .muted{color:#4c587b}
+.answer{font-weight:bold;font-size:20px;margin:9px 0;color:#182347}.choices button{min-width:45px}
+#memoryGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:370px}.tile{height:55px;font-size:21px;background:#dce3ff;color:#17204b}
+#targetArea{height:185px;background:#e8edff;border-radius:12px;position:relative;overflow:hidden}#target{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffbd45;color:#302000}
+.day{padding:9px;border-radius:10px;background:#26345f;text-align:center;font-size:12px}.day.claimed{background:#245b4b}.day.today{outline:2px solid var(--gold)}
+.notice{background:#2c365a;border-left:3px solid var(--gold);padding:10px;border-radius:8px;color:#e6ebff;font-size:13px;line-height:1.5}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
+@media(max-width:480px){body{padding:9px}.grid{gap:7px}.game{padding:9px}.nav button{white-space:nowrap;font-size:12px;padding:9px}.hero,.card{padding:12px}}
+</style></head>
+<body><div class="wrap">
+<div id="login" class="hero">
+<h1>🌌 Galaxy Earning App</h1><p class="muted">Apna demo profile banao. Real email ya password mat daalna.</p>
+<label>Display name</label><input id="loginName" maxlength="24" placeholder="Apna nickname likho">
+<button class="green" onclick="enterApp()">Demo Login / Register</button>
+</div>
+<div id="app" style="display:none">
+<div class="hero">
+<div class="row"><div><h1>🌌 Galaxy Earning</h1><div class="muted">Welcome, <b id="welcomeName"></b></div></div><button class="secondary" onclick="logout()">Logout</button></div>
+<div class="balance"><span id="balance">160</span> coins</div>
+<div class="row"><span class="pill" id="countryLabel">Nepal • NPR</span><span class="pill">100 coins = NPR 1 (demo rate)</span></div>
+<div id="cloudStatus" class="muted" style="margin:8px 0">Cloud: Connecting…</div><div class="notice">DEMO ONLY: Coins sirf testing points hain. Firebase sync test ho sakta hai, lekin real cash, withdrawal, referral payment ya company partnership active nahi hai. Real cash, withdrawal, referral payment ya company partnership abhi active nahi hai.</div>
+</div>
+<div class="nav">
+<button onclick="show('home')">Home</button><button onclick="show('games')">Games</button><button onclick="show('bonus')">Daily Bonus</button><button onclick="show('tasks')">Tasks</button><button onclick="show('wallet')">Wallet</button><button onclick="show('history')">History</button><button onclick="show('profile')">Profile</button>
+</div>
+<section id="home" class="section active">
+<div class="card"><h2>Dashboard</h2><div class="grid">
+<div class="game"><div class="muted">Aaj game rewards</div><h2 id="gameEarned">0</h2><div class="muted">coins earned</div></div>
+<div class="game"><div class="muted">Games played</div><h2 id="gamesPlayed">0/120</h2><div class="muted">aaj ke rewards</div></div>
+<div class="game"><div class="muted">Daily check-in</div><h2 id="checkStatus">Not claimed</h2><button id="checkBtn" class="green" onclick="claimCheckin()">Claim +20</button></div>
+<div class="game"><div class="muted">7-day login streak</div><h2 id="streakStatus">Day 1</h2><button onclick="show('bonus')">Open bonus</button></div>
+</div></div>
+<div class="card"><h2>Quick links</h2><button onclick="show('games')">Play mini games</button><button onclick="show('tasks')">Open 5-minute task</button><button onclick="show('wallet')">View demo wallet</button></div>
+</section>
+<section id="games" class="section"><div class="card"><h2>🎮 6 Mini Games</h2><p class="muted">Har game poora karne par +12 demo coins. Har game ke 20 rewards per day. Play dabane se direct coins nahi milenge.</p><div class="grid" id="gameList"></div></div>
+<div class="panel" id="gamePanel"><h2 id="gameTitle">Game</h2><p id="gameInstructions" class="muted"></p><div id="gameArea"></div><div id="gameResult" class="answer"></div><button class="secondary" onclick="closeGame()">Close game</button></div>
+</section>
+<section id="bonus" class="section"><div class="card"><h2>🎁 7-Day Login Bonus</h2><p class="muted">Har din app kholo aur us din ka reward claim karo. Ek din miss hone par streak dobara Day 1 se shuru hogi.</p><div class="grid" id="bonusGrid"></div><p id="bonusMessage" class="muted"></p><button class="green" id="bonusBtn" onclick="claimSevenDay()">Aaj ka bonus claim karo</button></div>
+<div class="card"><h2>Daily Check-in</h2><p class="muted">Roz ek baar +20 demo coins.</p><button class="green" id="checkBtn2" onclick="claimCheckin()">Claim +20</button></div></section>
+<section id="tasks" class="section"><div class="card"><h2>⏱️ 5-Minute Focus Task</h2><p class="muted">Demo timer ko 5 minute complete karo. Ek baar per day +50 demo coins.</p><div class="balance" id="timerText">05:00</div><button id="timerStart" onclick="startTimer()">Start timer</button><button class="secondary" onclick="resetTimer()">Reset</button><p id="timerMessage" class="muted"></p></div></section>
+<section id="wallet" class="section"><div class="card"><h2>👛 Demo Wallet</h2><p class="muted">Country/currency display choose karo:</p><select id="country" onchange="setCountry()"><option value="Nepal">Nepal — NPR</option><option value="India">India — INR</option></select><div class="balance" id="walletAmount">NPR 1.60</div><p class="muted">Illustrative display only: 100 coins = 1 currency unit. No real money is stored or payable.</p><button disabled>Withdraw (not available in demo)</button></div></section>
+<section id="history" class="section"><div class="card"><h2>📜 Coin History</h2><div id="historyList" class="muted">No history yet.</div></div><div class="card"><h2>🏆 Demo Leaderboard</h2><p class="muted">Sample names and scores only — not real players.</p><div id="leaderboard"></div></div></section>
+<section id="profile" class="section"><div class="card"><h2>👤 Profile</h2><label>Display name</label><input id="profileName" maxlength="24"><label>Country</label><select id="profileCountry" onchange="document.getElementById('country').value=this.value;setCountry()"><option>Nepal</option><option>India</option></select><button onclick="saveProfile()">Save profile</button><p class="muted">Demo profile sirf isi browser mein save hota hai. Password/email save nahi hota.</p></div>
+<div class="card"><h2>🤝 Game Partnership</h2><p class="muted">Dusri company ka game tabhi integrate hoga jab company written permission aur official integration method de. Abhi is demo mein external company games linked nahi hain.</p></div></section>
+</div>
+<footer>Galaxy Earning App • Demo version • Real rewards and withdrawals are not enabled.</footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCCGi7LpvGFwd40mLkghlERfH7GLgGzh8o",
+  authDomain: "galaxy-earning-app.firebaseapp.com",
+  projectId: "galaxy-earning-app",
+  storageBucket: "galaxy-earning-app.firebasestorage.app",
+  messagingSenderId: "216472506411",
+  appId: "1:216472506411:web:002b0f633bfc489e97da6e",
+  measurementId: "G-JCNVB0CZ3L"
+};
+let cloudDb = null;
+let cloudUser = null;
+let cloudReady = false;
+let cloudStatusText = "Starting Firebase…";
+
+function setCloudStatus(message) {
+  cloudStatusText = message;
+  const el = document.getElementById("cloudStatus");
+  if (el) el.textContent = "Cloud: " + message;
+}
+
+function firebaseErrorMessage(err) {
+  const code = err && err.code ? err.code : "";
+  if (code.includes("auth/unauthorized-domain")) return "This page domain is not authorized";
+  if (code.includes("auth/operation-not-allowed")) return "Enable Anonymous sign-in in Firebase";
+  if (code.includes("auth/network-request-failed")) return "Network error — check internet";
+  if (code.includes("permission-denied")) return "Firestore rules are blocking access";
+  return (code || "Firebase error") + (err && err.message ? " — " + err.message : "");
+}
+
+async function startFirebase() {
+  try {
+    if (typeof firebase === "undefined" || !firebase.apps) {
+      setCloudStatus("Firebase scripts did not load — check internet and reopen");
+      return;
+    }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    cloudDb = firebase.firestore();
+    const auth = firebase.auth();
+
+    auth.onAuthStateChanged(async user => {
+      if (!user) {
+        setCloudStatus("Signing in anonymously…");
+        return;
+      }
+      cloudUser = user;
+      try {
+        const ref = cloudDb.collection("users").doc(user.uid);
+        const snap = await ref.get();
+        if (snap.exists && snap.data() && snap.data().state) {
+          s = snap.data().state;
+          localStorage.setItem(KEY, JSON.stringify(s));
+        } else if (s && s.name) {
+          await ref.set({
+            state: s,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+        cloudReady = true;
+        setCloudStatus("Connected");
+        render();
+      } catch (err) {
+        console.error("Firebase database:", err);
+        setCloudStatus(firebaseErrorMessage(err));
+      }
+    }, err => {
+      console.error("Firebase auth state:", err);
+      setCloudStatus(firebaseErrorMessage(err));
+    });
+
+    auth.signInAnonymously().catch(err => {
+      console.error("Firebase sign-in:", err);
+      setCloudStatus(firebaseErrorMessage(err));
+    });
+
+    setTimeout(() => {
+      if (!cloudReady && cloudStatusText === "Starting Firebase…") {
+        setCloudStatus("Still waiting — check internet or Firebase scripts");
+      }
+    }, 10000);
+  } catch (err) {
+    console.error("Firebase initialization:", err);
+    setCloudStatus(firebaseErrorMessage(err));
+  }
+}
+startFirebase();
+
+const GAME_INFO=[["🔢","Number Guess","1 se 5 ke beech sahi number guess karo."],["🧠","Memory Match","Ek jaise 4 jode cards milao."],["➕","Quick Math","3 math sawalon ke jawab do."],["🎯","Target Tap","Star ko 10 baar tap karo."],["✊","Rock Paper Scissors","Computer ke khilaf 3 rounds khelo."],["🎨","Color Match","5 rangon ko sahi pehchano."]];
+const REWARDS=[10,20,30,40,50,60,100],TODAY=()=>new Date().toLocaleDateString("en-CA");
+const KEY="galaxyAllInOneDemoV1";
+let s=JSON.parse(localStorage.getItem(KEY)||"null");
+if(!s)s={name:"",country:"Nepal",balance:160,day:TODAY(),counts:Array(6).fill(0),checkDate:"",streak:0,lastBonusDate:"",taskDate:"",history:[]};
+function save(){
+  localStorage.setItem(KEY,JSON.stringify(s));
+  render();
+  if (cloudReady && cloudUser && cloudDb) {
+    cloudDb.collection("users").doc(cloudUser.uid).set({
+      state: s,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(() => setCloudStatus("Connected • saved"))
+      .catch(err => { console.error("Cloud save:", err); setCloudStatus("Save failed — check database rules"); });
+  }
+}
+function addCoins(amount,label){s.balance+=amount;s.history.unshift({amount,label,date:new Date().toLocaleString()});save()}
+function enterApp(){let n=document.getElementById("loginName").value.trim();if(!n){alert("Nickname likho.");return}s.name=n;save();document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";render()}
+function logout(){document.getElementById("app").style.display="none";document.getElementById("login").style.display="block"}
+function show(id){document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="games")renderGames();if(id==="bonus")renderBonus();if(id==="history")renderHistory();window.scrollTo({top:0,behavior:"smooth"})}
+function rollDay(){let d=TODAY();if(s.day!==d){let gap=(new Date(d)-new Date(s.day))/86400000;if(gap>1)s.streak=0;s.day=d;s.counts=Array(6).fill(0)}}
+function render(){rollDay();if(!s.name)return;document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";document.getElementById("welcomeName").textContent=s.name;document.getElementById("balance").textContent=s.balance;document.getElementById("country").value=s.country;document.getElementById("profileCountry").value=s.country;document.getElementById("profileName").value=s.name;document.getElementById("countryLabel").textContent=s.country+" • "+(s.country==="Nepal"?"NPR":"INR");let total=s.counts.reduce((a,b)=>a+b,0);document.getElementById("gamesPlayed").textContent=total+"/120";document.getElementById("gameEarned").textContent=total*12;let c=s.checkDate===TODAY();document.getElementById("checkStatus").textContent=c?"Claimed":"Not claimed";document.getElementById("checkBtn").disabled=c;document.getElementById("checkBtn2").disabled=c;document.getElementById("walletAmount").textContent=(s.country==="Nepal"?"NPR ":"INR ")+(s.balance/100).toFixed(2);document.getElementById("timerStart").disabled=s.taskDate===TODAY();document.getElementById("timerMessage").textContent=s.taskDate===TODAY()?"Aaj ka task reward claim ho chuka hai.":"";renderGames();renderBonus();renderHistory()}
+function setCountry(){s.country=document.getElementById("country").value;save()}
+function saveProfile(){let n=document.getElementById("profileName").value.trim();if(!n){alert("Nickname likho.");return}s.name=n;s.country=document.getElementById("profileCountry").value;save();alert("Demo profile saved.")}
+function renderGames(){document.getElementById("gameList").innerHTML=GAME_INFO.map((g,i)=>`<div class="game"><h3>${g[0]} ${g[1]}</h3><p>${g[2]}</p><div class="muted">Aaj ${s.counts[i]}/20 rewards</div><button ${s.counts[i]>=20?"disabled":""} onclick="startGame(${i})">Play Game</button></div>`).join("")}
+function renderBonus(){let claimed=s.lastBonusDate===TODAY();let next=Math.min(s.streak+1,7);document.getElementById("bonusGrid").innerHTML=REWARDS.map((v,i)=>`<div class="day ${i<s.streak?'claimed':''} ${i===next-1?'today':''}">Day ${i+1}<br><b>+${v}</b>${i<s.streak?"<br>✓":""}</div>`).join("");document.getElementById("bonusMessage").textContent=claimed?"Aaj ka 7-day bonus claim ho gaya.":`Aaj Day ${next} ka +${REWARDS[next-1]} bonus available hai.`;document.getElementById("bonusBtn").disabled=claimed}
+function claimSevenDay(){if(s.lastBonusDate===TODAY())return;let yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);let y=yesterday.toLocaleDateString("en-CA");if(s.lastBonusDate!==y)s.streak=0;s.streak=Math.min(s.streak+1,7);let amount=REWARDS[s.streak-1];s.lastBonusDate=TODAY();addCoins(amount,"7-Day Login Bonus • Day "+s.streak);renderBonus()}
+function claimCheckin(){if(s.checkDate===TODAY())return;s.checkDate=TODAY();addCoins(20,"Daily Check-in")}
+let active=-1,finished=false,cleanup=null;
+function startGame(i){if(s.counts[i]>=20)return;if(cleanup){cleanup();cleanup=null}active=i;finished=false;document.getElementById("gamePanel").style.display="block";document.getElementById("gameTitle").textContent=GAME_INFO[i][1];document.getElementById("gameInstructions").textContent=GAME_INFO[i][2];document.getElementById("gameArea").innerHTML="";document.getElementById("gameResult").textContent="";if(i===0)numberGame();if(i===1)memoryGame();if(i===2)mathGame();if(i===3)targetGame();if(i===4)rpsGame();if(i===5)colorGame();document.getElementById("gamePanel").scrollIntoView({behavior:"smooth"})}
+function completeGame(){if(finished||active<0)return;finished=true;let i=active;if(s.counts[i]>=20){document.getElementById("gameResult").textContent="Aaj ki limit poori hai.";return}s.counts[i]++;addCoins(12,GAME_INFO[i][1]+" completed");document.getElementById("gameResult").textContent="🎉 Game complete! +12 demo coins.";renderGames()}
+function closeGame(){if(cleanup){cleanup();cleanup=null}document.getElementById("gamePanel").style.display="none";active=-1}
+function numberGame(){let n=1+Math.floor(Math.random()*5),tries=0;document.getElementById("gameArea").innerHTML='<div class="muted">1–5 mein se sahi number chuno. 3 chances.</div><div class="choices">'+[1,2,3,4,5].map(x=>`<button onclick="guessN(${x})">${x}</button>`).join("")+'</div>';window.guessN=x=>{if(finished)return;tries++;if(x===n){document.getElementById("gameResult").textContent="Sahi jawab!";completeGame()}else document.getElementById("gameResult").textContent=tries>=3?"Is baar nahi hua. Sahi number "+n+" tha.":"Galat, phir try karo."}}
+function memoryGame(){let a=["🍎","⭐","🐱","🚀","🍀","⚽","🍎","⭐","🐱","🚀","🍀","⚽"];a.sort(()=>Math.random()-.5);let first=-1,matched=0,busy=false;document.getElementById("gameArea").innerHTML='<div id="memoryGrid">'+a.map((v,i)=>`<button class="tile" id="mem${i}" onclick="flipM(${i})">?</button>`).join("")+'</div>';window.flipM=i=>{if(finished||busy)return;let b=document.getElementById("mem"+i);if(b.disabled||b.textContent!=="?")return;b.textContent=a[i];if(first<0){first=i;return}if(a[first]===a[i]){document.getElementById("mem"+first).disabled=true;b.disabled=true;matched+=2;first=-1;if(matched===a.length)completeGame()}else{busy=true;let old=first;first=-1;setTimeout(()=>{document.getElementById("mem"+old).textContent="?";b.textContent="?";busy=false},600)}}}
+function mathGame(){let q=0;function next(){if(q===3){completeGame();return}let x=2+Math.floor(Math.random()*8),y=1+Math.floor(Math.random()*8),ans=x+y;document.getElementById("gameArea").innerHTML=`<div class="answer">${x} + ${y} = ?</div><div class="choices">${[ans,ans+1,ans-1].sort(()=>Math.random()-.5).map(v=>`<button onclick="answerMath(${v},${ans})">${v}</button>`).join("")}</div><div class="muted">Question ${q+1}/3</div>`}window.answerMath=(v,a)=>{if(finished)return;if(v===a){q++;document.getElementById("gameResult").textContent="Sahi!";next()}else document.getElementById("gameResult").textContent="Galat, dobara try karo."};next()}
+function targetGame(){let hits=0;document.getElementById("gameArea").innerHTML='<div class="muted">Star ko 10 baar tap karo.</div><div id="targetArea"><button id="target" onclick="hitT()">⭐</button></div><div id="hitCount">0/10</div>';function move(){let t=document.getElementById("target"),box=document.getElementById("targetArea");if(!t||!box)return;t.style.left=Math.random()*(box.clientWidth-50)+"px";t.style.top=Math.random()*(box.clientHeight-50)+"px"}window.hitT=()=>{if(finished)return;hits++;document.getElementById("hitCount").textContent=hits+"/10";move();if(hits===10)completeGame()};move();let t=setInterval(move,900);cleanup=()=>clearInterval(t)}
+function rpsGame(){let round=0,wins=0,opts=["Rock","Paper","Scissors"];document.getElementById("gameArea").innerHTML='<div class="muted">3 rounds khelo.</div><div class="choices">'+opts.map(v=>`<button onclick="rps('${v}')">${v}</button>`).join("")+'</div><div id="rpsCount">Round 0/3</div>';window.rps=x=>{if(finished||round>=3)return;let y=opts[Math.floor(Math.random()*3)],win=x===y?"Tie":((x==="Rock"&&y==="Scissors")||(x==="Paper"&&y==="Rock")||(x==="Scissors"&&y==="Paper"))?"You win":"Computer wins";if(win==="You win")wins++;round++;document.getElementById("gameResult").textContent=`You: ${x} • Computer: ${y} • ${win}`;document.getElementById("rpsCount").textContent=`Round ${round}/3 • Wins ${wins}`;if(round===3)completeGame()}}
+function colorGame(){let cs=[["Red","#e53935"],["Blue","#1e88e5"],["Green","#43a047"],["Yellow","#fdd835"]],q=0;function next(){if(q===5){completeGame();return}let c=cs[Math.floor(Math.random()*4)];document.getElementById("gameArea").innerHTML=`<div class="muted">Is rang ka naam chuno:</div><div style="height:65px;background:${c[1]};border-radius:12px;margin:10px 0"></div><div class="choices">${[...cs].sort(()=>Math.random()-.5).map(v=>`<button onclick="answerColor('${v[0]}','${c[0]}')">${v[0]}</button>`).join("")}</div><div class="muted">Question ${q+1}/5</div>`}window.answerColor=(v,a)=>{if(finished)return;if(v===a){q++;document.getElementById("gameResult").textContent="Sahi!";next()}else document.getElementById("gameResult").textContent="Dobara koshish karo."};next()}
+let timerInt=null,seconds=300;
+function updateTimer(){document.getElementById("timerText").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+function startTimer(){if(s.taskDate===TODAY()||timerInt)return;document.getElementById("timerMessage").textContent="Timer chal raha hai. Is tab ko khula rakho.";timerInt=setInterval(()=>{seconds--;updateTimer();if(seconds<=0){clearInterval(timerInt);timerInt=null;s.taskDate=TODAY();addCoins(50,"5-Minute Focus Task");document.getElementById("timerMessage").textContent="Task complete! +50 demo coins."}},1000)}
+function resetTimer(){if(timerInt){clearInterval(timerInt);timerInt=null}seconds=300;updateTimer();document.getElementById("timerMessage").textContent="Timer reset."}
+function renderHistory(){document.getElementById("historyList").innerHTML=s.history.length?s.history.slice(0,40).map(h=>`<div class="history row"><span>${escapeHTML(h.label)}<br><span class="muted">${escapeHTML(h.date)}</span></span><b style="color:var(--green)">+${h.amount}</b></div>`).join(""):"No history yet.";document.getElementById("leaderboard").innerHTML=["StarPlayer — 2,450","GalaxyFan — 1,880","DemoChampion — 1,260",escapeHTML(s.name)+" — "+s.balance].map(x=>`<div class="history">${x}</div>`).join("")}
+if(s.name){document.getElementById("login").style.display="none";document.getElementById("app").style.display="block"}render();updateTimer();
+</script></body></html>
